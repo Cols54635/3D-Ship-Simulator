@@ -35,6 +35,12 @@
         input[type=range].knots::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid #f59e0b; cursor: pointer; }
         .touch-btn { width: 76px; height: 76px; border-radius: 50%; font-size: 30px; touch-action: none; }
         .is-disabled { opacity: .35; pointer-events: none !important; }
+        body { -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+        button, select, input { touch-action: manipulation; }
+        #touch-zone { touch-action: none; }
+        .game-hide { display: none !important; }
+        .menu-btn { display: none; }
+        @media (max-width: 639px), (max-height: 500px) { .mobile-collapsed { display: none !important; } .menu-btn { display: inline-block; } }
     </style>
 </head>
 <body class="text-slate-100">
@@ -46,6 +52,7 @@
         <div class="bg-slate-900/80 backdrop-blur-md border border-amber-500/30 rounded-2xl px-5 py-3 shadow-2xl pointer-events-auto">
             <div class="flex items-center gap-3">
                 <div class="w-3 h-3 rounded-full bg-amber-400 animate-pulse"></div>
+                <button id="btn-menu" class="menu-btn order-last ml-2 px-2.5 py-1.5 rounded-lg bg-slate-800 text-amber-300 text-sm" aria-label="Show controls">☰</button>
                 <div>
                     <h1 id="ship-title" class="font-maritime text-lg sm:text-2xl font-bold tracking-wider text-amber-400">RMS TITANIC</h1>
                     <p id="ship-subtitle" class="text-xs text-slate-300 tracking-widest uppercase">Olympic-Class Ocean Liner • 1912</p>
@@ -54,7 +61,7 @@
         </div>
 
         <!-- Ship Search Bar -->
-        <div id="search-wrap" class="relative w-full sm:w-72 pointer-events-auto">
+        <div id="search-wrap" class="mobile-collapsed relative w-full sm:w-72 pointer-events-auto">
             <div class="flex items-center bg-slate-900/85 backdrop-blur-md border border-amber-500/35 rounded-xl px-3 py-2 shadow-2xl focus-within:border-amber-400 transition">
                 <svg class="w-4 h-4 text-amber-400 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"></path>
@@ -67,7 +74,7 @@
         </div>
 
         <!-- Controls -->
-        <div id="header-controls" class="flex flex-wrap items-center gap-2 sm:gap-3 pointer-events-auto">
+        <div id="header-controls" class="mobile-collapsed flex flex-wrap items-center gap-2 sm:gap-3 pointer-events-auto">
             <button id="btn-sailing" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-semibold text-xs sm:text-sm shadow-lg hover:bg-amber-400 transition active:scale-95">
                 <span id="text-sailing">Sailing: ON</span>
             </button>
@@ -117,18 +124,18 @@
     </div>
 
     <!-- Game HUD -->
-    <div id="game-hud" class="hidden fixed top-24 sm:top-24 left-1/2 -translate-x-1/2 z-30 bg-slate-950/85 backdrop-blur-md border border-sky-400/40 rounded-2xl px-5 py-3 shadow-2xl pointer-events-none text-center">
+    <div id="game-hud" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-30 bg-slate-950/85 backdrop-blur-md border border-sky-400/40 rounded-2xl px-5 py-3 shadow-2xl pointer-events-none text-center">
         <div id="game-title" class="font-maritime text-sky-300 tracking-widest text-sm font-bold">ICEBERG CHALLENGE</div>
         <div class="flex gap-5 justify-center mt-1 font-mono text-sm">
             <span>Score <b id="g-score" class="text-amber-300">0</b></span>
             <span>Dodged <b id="g-dodged" class="text-emerald-300">0</b></span>
             <span>Best <b id="g-best" class="text-slate-300">0</b></span>
         </div>
-        <div class="text-[11px] text-slate-400 mt-1">Steer with ← → or A / D. Watch for torpedo wakes. Faster = more points, slower turns.</div>
+        <div class="text-[11px] text-slate-400 mt-1">Steer: ← → / A D, or hold the left / right side of the screen. Watch for torpedo wakes.</div>
     </div>
 
     <!-- Game Over -->
-    <aside id="game-over" class="hidden absolute top-28 right-4 sm:right-6 z-30 w-80 bg-slate-900/92 backdrop-blur-xl border border-rose-500/50 rounded-2xl p-5 shadow-2xl">
+    <aside id="game-over" class="hidden absolute bottom-4 sm:bottom-auto sm:top-3 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-6 z-30 w-80 bg-slate-900/92 backdrop-blur-xl border border-rose-500/50 rounded-2xl p-5 shadow-2xl">
         <div id="go-label" class="text-[10px] font-bold uppercase tracking-widest text-rose-400">Collision</div>
         <h2 id="go-title" class="font-maritime text-xl font-bold text-white mt-1">Iceberg struck!</h2>
         <p class="text-sm text-slate-300 mt-2">Score <b id="go-score" class="text-amber-300">0</b> · Dodged <b id="go-dodged" class="text-emerald-300">0</b></p>
@@ -138,6 +145,9 @@
             <button id="btn-exit-game" class="flex-1 px-3 py-2 rounded-xl bg-slate-800 text-slate-200 font-medium text-sm hover:bg-slate-700">Exit game</button>
         </div>
     </aside>
+
+    <!-- Touch steering: hold left / right half of the screen -->
+    <div id="touch-zone" class="hidden fixed inset-0 z-[15]"></div>
 
     <!-- Touch steering -->
     <div id="touch-controls" class="hidden fixed inset-x-0 bottom-6 z-30 px-6 flex justify-between pointer-events-none">
@@ -182,7 +192,7 @@
                 <button id="btn-game" class="px-3 py-2 rounded-xl bg-sky-600 text-white text-xs sm:text-sm font-semibold hover:bg-sky-500 transition">🎮 Play Challenge</button>
             </div>
         </div>
-        <div id="preset-bar" class="bg-slate-900/85 backdrop-blur-md border border-slate-700/80 rounded-2xl p-1.5 sm:p-2 shadow-2xl flex flex-wrap justify-center gap-1.5 sm:gap-2 pointer-events-auto">
+        <div id="preset-bar" class="mobile-collapsed bg-slate-900/85 backdrop-blur-md border border-slate-700/80 rounded-2xl p-1.5 sm:p-2 shadow-2xl flex flex-wrap justify-center gap-1.5 sm:gap-2 pointer-events-auto">
             <button data-preset="full" class="preset-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-amber-500 text-slate-950 shadow transition">Full Ship</button>
             <button data-preset="bow" class="preset-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">Bow & Forecastle</button>
             <button data-preset="bridge" class="preset-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">Bridge & Funnels</button>
@@ -565,6 +575,9 @@
                 switchShip(state.currentShip);
 
                 window.addEventListener('resize', onWindowResize);
+                fitToHost();
+                try { window.parent.addEventListener('resize', fitToHost); window.parent.addEventListener('orientationchange', () => setTimeout(fitToHost, 300)); } catch (e) {}
+                setInterval(fitToHost, 1500);
                 animate();
             } catch (err) {
                 console.error('Failed to initialize 3D scene:', err);
@@ -2245,8 +2258,10 @@
         function hullHalfWidth(t) { return hullHB(t, 0.5) + 0.25; }
 
         function setUIForGame(on) {
-            ['header-controls', 'search-wrap', 'preset-bar'].forEach(id => document.getElementById(id).classList.toggle('is-disabled', on));
-            ['btn-game', 'game-mode'].forEach(id => document.getElementById(id).classList.toggle('is-disabled', on));
+            document.querySelector('header').classList.toggle('game-hide', on);
+            document.getElementById('footer').classList.toggle('game-hide', on);
+            document.getElementById('sink-status').style.top = on ? '12px' : '';
+            document.getElementById('touch-zone').classList.toggle('hidden', !on);
             document.getElementById('hotspots-container').style.opacity = on ? '0' : (state.showHotspots ? '1' : '0');
             document.getElementById('fact-card').classList.add('hidden');
         }
@@ -2432,6 +2447,8 @@
             document.getElementById('go-best').textContent = `Best score: ${game.best}. Watch her go down, or try again.`;
             document.getElementById('game-hud').classList.add('hidden');
             document.getElementById('touch-controls').classList.add('hidden');
+            document.getElementById('touch-zone').classList.add('hidden');
+            game.left = game.right = false;
             document.getElementById('game-over').classList.remove('hidden');
             controls.enabled = true;
             // Hand off to the sinking sequence, starting at the moment of impact
@@ -2512,6 +2529,20 @@
                 if (e.code === 'Escape' && game.active) exitGame();
             });
             window.addEventListener('keyup', (e) => { if (keyMap[e.code]) game[keyMap[e.code]] = false; });
+            const tz = document.getElementById('touch-zone'), touches = new Map();
+            const steerFromTouches = () => {
+                const half = window.innerWidth / 2; let l = false, r = false;
+                touches.forEach(x => { if (x < half) l = true; else r = true; });
+                game.left = l; game.right = r;
+            };
+            tz.addEventListener('pointerdown', e => { touches.set(e.pointerId, e.clientX); steerFromTouches(); e.preventDefault(); });
+            tz.addEventListener('pointermove', e => { if (touches.has(e.pointerId)) { touches.set(e.pointerId, e.clientX); steerFromTouches(); } });
+            ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => tz.addEventListener(ev, e => { touches.delete(e.pointerId); steerFromTouches(); }));
+            document.getElementById('btn-menu').addEventListener('click', () => {
+                const open = document.getElementById('header-controls').classList.toggle('mobile-collapsed');
+                ['search-wrap', 'preset-bar'].forEach(id => document.getElementById(id).classList.toggle('mobile-collapsed', open));
+                document.getElementById('btn-menu').textContent = open ? '☰' : '✕';
+            });
             [['touch-left', 'left'], ['touch-right', 'right']].forEach(([id, dir]) => {
                 const el = document.getElementById(id);
                 el.addEventListener('pointerdown', (e) => { game[dir] = true; e.preventDefault(); });
@@ -2560,6 +2591,15 @@
                 pin.style.left = `${wp.x * wh + wh}px`;
                 pin.style.top = `${-wp.y * hh + hh}px`;
             });
+        }
+
+        function fitToHost() {
+            try {
+                const fe = window.frameElement, host = window.parent;
+                if (!fe || !host || host === window) return;
+                const h = Math.max(300, Math.floor(host.innerHeight));
+                if (Math.abs(fe.getBoundingClientRect().height - h) > 2) { fe.style.height = h + 'px'; fe.setAttribute('height', String(h)); }
+            } catch (e) { /* cross-origin host: leave the frame as is */ }
         }
 
         function onWindowResize() {

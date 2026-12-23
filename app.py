@@ -36,4 +36,4 @@ with st.sidebar:
     st.caption("Tip: click the 3D scene once so the keyboard shortcuts work (← → / A D to steer, H horn, S SOS).")
 
 html_path = Path(__file__).parent / "ocean_liner_simulator.html"
-components.html(html_path.read_text(encoding="utf-8"), height=900, scrolling=False)
+components.html(html_path.read_text(encoding="utf-8"), height=760, scrolling=False)
